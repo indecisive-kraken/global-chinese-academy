@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base lang="el" title="Η σελίδα δεν βρέθηκε">
+  <section class="section">
+    <div class="wrap notfound">
+      <p class="eyebrow">Σφάλμα 404</p>
+      <h1>Η σελίδα δεν βρέθηκε</h1>
+      <p>Η διεύθυνση που αναζητήσατε δεν υπάρχει ή έχει μετακινηθεί.</p>
+      <a class="btn" href="/">Επιστροφή στην αρχική <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .notfound {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    min-height: 40vh;
+    align-content: center;
+  }
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  p:not(.eyebrow) {
+    color: var(--ink-soft);
+  }
+</style>

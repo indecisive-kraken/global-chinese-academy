@@ -1,0 +1,12 @@
+---
+import DocViewer from '../../views/DocViewer.astro';
+import { documents } from '../../data/documents';
+
+export function getStaticPaths() {
+  return documents.map((doc) => ({ params: { slug: doc.slug }, props: { doc } }));
+}
+
+const { doc } = Astro.props;
+---
+
+<DocViewer lang="el" doc={doc} />

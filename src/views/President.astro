@@ -1,0 +1,206 @@
+---
+import Base from '../layouts/Base.astro';
+import { president } from '../data/site';
+import { cv } from '../data/cv';
+import { ui } from '../i18n/ui';
+import type { Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].president;
+---
+
+<Base lang={lang} title={t.metaTitle} description={`${t.name} — ${t.role}.`}>
+  <article class="cv">
+    <header class="cv-hero">
+      <div class="wrap cv-hero-inner">
+        <p class="eyebrow">{t.eyebrow}</p>
+
+        <figure class="portrait">
+          {
+            president.photo ? (
+              <img src={president.photo} alt={`${t.portraitAlt}: ${t.name}`} width="320" height="400" />
+            ) : (
+              <div class="portrait-placeholder">
+                <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+                <span>{t.photoPlaceholder}</span>
+              </div>
+            )
+          }
+        </figure>
+
+        <h1>{t.name}</h1>
+        <p class="cv-role">{t.role}</p>
+
+        <nav class="cv-toc" aria-label={t.tocLabel}>
+          <ul>
+            {cv[lang].map((g, i) => <li><a href={`#cv-${i}`}>{g.heading}</a></li>)}
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <div class="wrap cv-body">
+      {
+        cv[lang].map((group, i) => (
+          <section id={`cv-${i}`} class="cv-group" aria-labelledby={`cv-${i}-h`}>
+            <h2 id={`cv-${i}-h`}>
+              <span class="cv-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              {group.heading}
+            </h2>
+            <ul>
+              {group.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </article>
+</Base>
+
+<style>
+  .cv-hero {
+    padding-block: clamp(56px, 8vw, 104px) clamp(40px, 6vw, 64px);
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+  }
+  .cv-hero-inner {
+    display: grid;
+    justify-items: center;
+    gap: 20px;
+  }
+  .portrait {
+    margin: 16px 0 12px;
+    width: clamp(200px, 30vw, 280px);
+    aspect-ratio: 4 / 5;
+    position: relative;
+    isolation: isolate;
+  }
+  .portrait::before {
+    content: '';
+    position: absolute;
+    inset: 14px -14px -14px 14px;
+    border: 2px solid var(--vermilion);
+    z-index: -1;
+  }
+  .portrait img,
+  .portrait-placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--wash);
+  }
+  .portrait-placeholder {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    color: var(--muted);
+    border: 1px dashed #c9c3b8;
+    font-size: 0.875rem;
+  }
+  .cv-hero h1 {
+    font-size: clamp(2.1rem, 5vw, 3.5rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .cv-role {
+    max-width: 640px;
+    font-size: 1.125rem;
+    color: var(--ink-soft);
+  }
+  .cv-toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+  }
+  .cv-toc a {
+    display: inline-block;
+    padding: 7px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .cv-toc a:hover {
+    border-color: var(--vermilion);
+    color: var(--vermilion-ink);
+  }
+
+  .cv-body {
+    max-width: 920px;
+    padding-block: clamp(48px, 7vw, 88px) clamp(72px, 10vw, 120px);
+    display: grid;
+    gap: clamp(40px, 6vw, 64px);
+  }
+  .cv-group {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 24px 48px;
+    border-top: 1px solid var(--ink);
+    padding-top: 24px;
+  }
+  .cv-group h2 {
+    font-size: 1.25rem;
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+  .cv-index {
+    font-size: 0.875rem;
+    color: var(--vermilion-ink);
+  }
+  .cv-group ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .cv-group li {
+    position: relative;
+    padding: 12px 0 12px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cv-group li:first-child {
+    padding-top: 0;
+  }
+  .cv-group li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(12px + 0.8em);
+    width: 10px;
+    height: 2px;
+    background: var(--vermilion);
+  }
+  .cv-group li:first-child::before {
+    top: 0.8em;
+  }
+  .cv-group li:last-child {
+    border-bottom: 0;
+  }
+
+  @media (max-width: 720px) {
+    .cv-group {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media print {
+    :global(.site-header),
+    :global(.site-footer),
+    .cv-toc {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+// Vermilion "chop" seal reading 中醫 (Chinese medicine), drawn in SVG.
+interface Props {
+  size?: number;
+  class?: string;
+  label?: string;
+}
+const { size = 88, class: className, label = 'Σφραγίδα 中醫 — Κινεζική Ιατρική' } = Astro.props;
+---
+
+<svg
+  class:list={['seal', className]}
+  width={size}
+  height={size}
+  viewBox="0 0 100 100"
+  role="img"
+  aria-label={label}
+>
+  <rect x="3" y="3" width="94" height="94" rx="6" fill="var(--vermilion)"></rect>
+  <rect x="9" y="9" width="82" height="82" rx="3" fill="none" stroke="#fff" stroke-width="2"></rect>
+  <text x="50" y="47" text-anchor="middle" fill="#fff" font-size="34" font-family="'Noto Serif TC', serif" font-weight="700">中</text>
+  <text x="50" y="82" text-anchor="middle" fill="#fff" font-size="34" font-family="'Noto Serif TC', serif" font-weight="700">醫</text>
+</svg>
+
+<style>
+  .seal {
+    display: block;
+    flex: none;
+  }
+</style>

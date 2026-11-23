@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import { documents, categories, categoryLabels } from '../data/documents';
+import { ui } from '../i18n/ui';
+import { localize, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].library;
+---
+
+<Base lang={lang} title={t.title} description={t.metaDescription}>
+  <section class="section lib">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">{t.eyebrow}</p>
+        <h1>{t.title}</h1>
+        <p>
+          {t.intro}
+          {t.languageNote && <strong class="lang-note">{t.languageNote}</strong>}
+        </p>
+      </div>
+
+      {
+        categories.map((cat) => (
+          <section class="lib-group" aria-label={categoryLabels[lang][cat]}>
+            <h2>{categoryLabels[lang][cat]}</h2>
+            <ul class="cards">
+              {documents
+                .filter((d) => d.category === cat)
+                .map((d) => (
+                  <li>
+                    <a class="card" href={localize(lang, `/documents/${d.slug}`)}>
+                      <span class="card-type" aria-hidden="true">
+                        DOCX{lang !== 'el' && ' · ΕΛ'}
+                      </span>
+                      <span class="card-title">{d.text[lang].title}</span>
+                      {d.text[lang].meta && <span class="card-meta">{d.text[lang].meta}</span>}
+                      <span class="card-summary">{d.text[lang].summary}</span>
+                      <span class="card-cta">
+                        {t.read} <span class="arrow" aria-hidden="true">→</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .lang-note {
+    display: block;
+    margin-top: 8px;
+    font-weight: 600;
+    color: var(--vermilion-ink);
+  }
+  .lib-group + .lib-group {
+    margin-top: clamp(48px, 7vw, 72px);
+  }
+  .lib-group h2 {
+    font-size: 1.25rem;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 24px;
+  }
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 20px;
+  }
+  .card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--ink);
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .card:hover {
+    border-color: var(--vermilion);
+  }
+  .card-type {
+    align-self: flex-start;
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    padding: 3px 8px;
+    color: var(--vermilion-ink);
+    background: var(--vermilion-wash);
+    border-radius: 2px;
+  }
+  .card-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+  .card-meta {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .card-summary {
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    flex: 1;
+  }
+  .card-cta {
+    margin-top: 8px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--vermilion-ink);
+  }
+</style>

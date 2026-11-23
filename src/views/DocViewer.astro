@@ -1,0 +1,289 @@
+---
+import Base from '../layouts/Base.astro';
+import { documents, categoryLabels, type AcademyDocument } from '../data/documents';
+import { ui } from '../i18n/ui';
+import { localize, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  doc: AcademyDocument;
+}
+
+const { lang, doc } = Astro.props;
+const t = ui[lang].viewer;
+const text = doc.text[lang];
+const index = documents.indexOf(doc);
+const next = documents[(index + 1) % documents.length];
+---
+
+<Base lang={lang} title={text.title} description={text.summary}>
+  <section class="viewer-head">
+    <div class="wrap">
+      <a class="back" href={localize(lang, '/documents')}><span aria-hidden="true">←</span> {t.back}</a>
+      <p class="eyebrow">{categoryLabels[lang][doc.category]}</p>
+      <h1>{text.title}</h1>
+      {text.meta && <p class="meta">{text.meta}</p>}
+      <p class="summary">{text.summary}</p>
+      {t.languageNote && <p class="lang-note">{t.languageNote}</p>}
+    </div>
+  </section>
+
+  <div class="toolbar" role="toolbar" aria-label={t.toolbar}>
+    <div class="wrap toolbar-inner">
+      <div class="zoom">
+        <button type="button" data-zoom="out" aria-label={t.zoomOut}>−</button>
+        <button type="button" data-zoom="fit" class="zoom-level" aria-label={t.fit}>100%</button>
+        <button type="button" data-zoom="in" aria-label={t.zoomIn}>+</button>
+      </div>
+      <a class="btn btn-small" href={doc.file} download>{t.download}</a>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="status" id="status" role="status" aria-live="polite" data-error={t.error}>
+      <span class="spinner" aria-hidden="true"></span>
+      {t.loading}
+    </div>
+    <div class="render" id="render" data-file={doc.file} lang="el" aria-label={`${t.contentLabel}: ${text.title}`}></div>
+  </div>
+
+  <nav class="wrap next" aria-label={t.nextLabel}>
+    <a href={localize(lang, `/documents/${next.slug}`)}>
+      <span class="next-label">{t.next}</span>
+      <span class="next-title">{next.text[lang].title} <span class="arrow" aria-hidden="true">→</span></span>
+    </a>
+  </nav>
+</Base>
+
+<script>
+  import { renderAsync } from 'docx-preview';
+
+  const stage = document.getElementById('stage')!;
+  const render = document.getElementById('render')!;
+  const status = document.getElementById('status')!;
+  const level = document.querySelector<HTMLButtonElement>('.zoom-level')!;
+
+  let zoom = 1;
+  let fitted = true;
+
+  const pageWidth = () => {
+    const page = render.querySelector<HTMLElement>('section.docx');
+    // Page width plus the wrapper's side padding.
+    return page ? page.offsetWidth + 48 : 0;
+  };
+
+  const applyZoom = (value: number) => {
+    zoom = Math.min(2, Math.max(0.3, value));
+    render.style.setProperty('zoom', String(zoom));
+    level.textContent = `${Math.round(zoom * 100)}%`;
+  };
+
+  const fit = () => {
+    render.style.removeProperty('zoom');
+    const width = pageWidth();
+    if (width) applyZoom(Math.min(1, stage.clientWidth / width));
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.zoom;
+      fitted = action === 'fit';
+      if (action === 'fit') fit();
+      else applyZoom(zoom + (action === 'in' ? 0.1 : -0.1));
+    }),
+  );
+
+  window.addEventListener('resize', () => {
+    if (fitted) fit();
+  });
+
+  async function load() {
+    try {
+      const res = await fetch(render.dataset.file!);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      await renderAsync(blob, render, undefined, {
+        className: 'docx',
+        inWrapper: true,
+        breakPages: true,
+        ignoreLastRenderedPageBreak: true,
+        renderHeaders: true,
+        renderFooters: true,
+        renderFootnotes: true,
+        useBase64URL: true,
+      });
+      status.hidden = true;
+      fit();
+    } catch (err) {
+      console.error(err);
+      status.classList.add('error');
+      status.textContent = status.dataset.error!;
+    }
+  }
+
+  load();
+</script>
+
+<style>
+  .viewer-head {
+    padding-block: clamp(40px, 6vw, 72px) 32px;
+  }
+  .viewer-head .wrap {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+  .back {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    margin-bottom: 12px;
+  }
+  .back:hover {
+    color: var(--vermilion-ink);
+  }
+  h1 {
+    font-size: clamp(1.9rem, 4.4vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    max-width: 880px;
+  }
+  .meta {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .lang-note {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--vermilion-ink);
+  }
+  .summary {
+    max-width: 680px;
+    color: var(--ink-soft);
+    font-size: 1.0625rem;
+  }
+
+  .toolbar {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 10;
+    background: #fff;
+    border-block: 1px solid var(--line);
+  }
+  .toolbar-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    min-height: 64px;
+  }
+  .zoom {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .zoom button {
+    min-width: 44px;
+    height: 42px;
+    border: 0;
+    background: #fff;
+    font: inherit;
+    font-weight: 600;
+    font-size: 1.0625rem;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .zoom button + button {
+    border-left: 1px solid var(--line);
+  }
+  .zoom .zoom-level {
+    min-width: 72px;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .zoom button:hover {
+    background: var(--wash);
+    color: var(--vermilion-ink);
+  }
+
+  .stage {
+    background: var(--wash);
+    border-bottom: 1px solid var(--line);
+    min-height: 60vh;
+    overflow-x: auto;
+  }
+  .render {
+    width: max-content;
+    min-width: 100%;
+  }
+  .status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 80px 16px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .status[hidden] {
+    display: none;
+  }
+  .status.error {
+    color: var(--vermilion-ink);
+  }
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--line);
+    border-top-color: var(--vermilion);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* docx-preview output */
+  .render :global(.docx-wrapper) {
+    background: transparent;
+    padding: 32px 24px 48px;
+    align-items: center;
+  }
+  .render :global(.docx-wrapper > section.docx) {
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.06),
+      0 8px 24px rgba(0, 0, 0, 0.06);
+    margin-bottom: 24px;
+  }
+
+  .next {
+    padding-block: 48px 72px;
+  }
+  .next a {
+    display: grid;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--ink);
+    border-top: 2px solid var(--ink);
+    padding-top: 20px;
+  }
+  .next-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .next-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  }
+  .next a:hover .next-title {
+    color: var(--vermilion-ink);
+  }
+</style>
