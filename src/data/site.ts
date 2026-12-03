@@ -7,5 +7,5 @@ export const site = {
 
 export const president = {
   // Put the portrait in /public (e.g. /public/president.jpg) and set the path here.
-  photo: 'intro2.webp',
+  photo: '/intro2.webp',
 };
